@@ -16,7 +16,7 @@ class CarFeatures(BaseModel):
     mileage_mpg: float
     engine_cc: float
     max_power_bhp: float
-    tourque_nm: float
+    torque_nm: float
     seats: float
 
 
