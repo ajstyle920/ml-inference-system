@@ -6,3 +6,6 @@ app/models/model.joblib
 .env
 .DS_Store
 notebooks
+tests
+requirements-dev.txt
+pytest.ini
