@@ -1,48 +1,66 @@
-version: '3.9'
+# Runs the whole system on your computer:
+#
+#   docker compose up -d --build --wait     start everything
+#   docker compose run --rm loadtest        send test traffic for 3 minutes
+#   docker compose down                     stop everything
+#
+#   API docs    http://localhost:8000/docs
+#   Dashboard   http://localhost:3000/d/car-price-api
+#
+# "127.0.0.1" means that only this computer can open the pages.
 
 services:
   api:
     build: .
-    container_name: fastapi-app
-    ports:
-      - "8000:8000"
     env_file: .env
     environment:
       - REDIS_URL=redis://redis:6379
+    ports:
+      - "127.0.0.1:8000:8000"
     depends_on:
       - redis
-      - prometheus
-    networks:
-      - backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   redis:
-    image: redis:alpine
-    container_name: redis1
-    ports:
-      - "6379:6379"
-    networks:
-      - backend
+    image: redis:8-alpine
 
   prometheus:
-    image: prom/prometheus:latest
-    container_name: prometheus1
+    image: prom/prometheus:v3.13.7
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
-      - "9090:9090"
-    networks:
-      - backend
+      - "127.0.0.1:9090:9090"
 
   grafana:
-    image: grafana/grafana:latest
-    container_name: grafana1
+    image: grafana/grafana:12.4.18
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true # see the dashboard without logging in
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - prometheus
-    networks:
-      - backend
 
-networks:
-  backend:
-    driver: bridge
+  # Not started by "up". It only runs when you ask for it.
+  loadtest:
+    image: locustio/locust:2.46.0
+    profiles: ["loadtest"]
+    env_file: .env
+    environment:
+      - REPEAT_SHARE=0.8
+      - WAIT_SECONDS=0.5
+    volumes:
+      - ./loadtest:/project/loadtest:ro
+      - ./data:/project/data:ro
+    command: >
+      -f /project/loadtest/locustfile.py --host http://api:8000
+      --headless --users 50 --spawn-rate 10 --run-time 3m
+    depends_on:
+      api:
+        condition: service_healthy

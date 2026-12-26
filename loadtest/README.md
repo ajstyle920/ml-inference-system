@@ -1,61 +1,65 @@
 # Load test: is the cache worth it?
 
-Locust simulates many users calling `/predict` at the same time. The question was how much Redis caching helps, and when.
+Locust simulates many users calling `/predict` at the same time. There were two questions: how much does Redis caching help, and what happens to users when Redis breaks?
 
-## Results
+## Results: cache
 
 **Heavy traffic:** 50 users, each sending the next request as soon as the last one is answered.
 
 | Setup | Requests per second | p50 | p95 |
 |---|---|---|---|
-| No cache | 122 | 375 ms | 620 ms |
-| Cache, every car is new | 129 | 355 ms | 520 ms |
-| Cache, half the cars are repeated | 141 | 330 ms | 460 ms |
-| Cache, every car is repeated | **505** | **86 ms** | **185 ms** |
+| No cache | 187 | 260 ms | 330 ms |
+| Cache, every car is new | 174 | 270 ms | 370 ms |
+| Cache, half the cars are repeated | 272 | 170 ms | 270 ms |
+| Cache, every car is repeated | **694** | **62 ms** | **140 ms** |
 
 **Normal traffic:** 20 users, each sending about one request per second.
 
-| Setup | Requests per second | p50 | p95 |
+| Setup | p50 | p95 | CPU used by the API |
 |---|---|---|---|
-| No cache | 20 | 11 ms | 26 ms |
-| Cache, every car is repeated | 20 | 5 ms | 21 ms |
+| No cache | 8 ms | 14 ms | 14% |
+| Cache, every car is repeated | 4 ms | 9 ms | 7% |
 
-p50 means half of the requests were faster than this. p95 means 95% of them were.
+p50 means half of the requests were faster than this. p95 means 95% of them were. None of the roughly 106,000 requests failed.
 
-No request failed in any run (about 89,000 requests under heavy traffic).
-
-## What this shows
-
-- **At normal traffic the cache makes little difference.** The API is already fast without it.
-- **Under heavy traffic it handles about 4 times more requests**, if the same cars are asked for again. A cached answer skips the model, so the CPU has less work.
-- **It needs many repeated requests.** With half of them repeated, the gain was only about 16%.
+- **At normal traffic users will not notice the cache.** 8 ms and 4 ms feel the same.
+- **Under heavy traffic the API handles up to 3.7 times more requests**, because a cached answer skips the model and saves CPU time.
+- **It only pays off when cars are asked for again.** If every car is new, the cache does not help.
 - **The model is not the slow part.** One prediction takes about 3.6 ms. Scikit-learn's preprocessing takes 3.0 ms of that, the boosting trees only 0.2 ms. Faster preprocessing would be the next improvement.
+
+## Results: Redis freezes
+
+40 users, about one request per second each, while Redis is frozen (it accepts connections but never answers).
+
+| Version | Requests per second | Typical request (p50) |
+|---|---|---|
+| Timeouts only | 13 | 2,000 ms |
+| With circuit breaker | 38 | 9 ms |
+
+At first every request waited for the Redis timeout, twice. The circuit breaker in `app/cache/redis_cache.py` stops using Redis for 5 seconds after a failure, so almost all requests go straight to the model. Requests that are already waiting when Redis freezes still take about 1 second.
 
 ## How it was measured
 
-- One Uvicorn worker limited to one CPU core (Intel Xeon, 2.1 GHz). Locust and Redis ran on a second core of the same machine.
-- 25 seconds per run, repeated 4 times (3 times for normal traffic). The tables show the median.
-- Results varied between runs. For example, "every car is repeated" ranged from 327 to 581 requests per second. Expect different numbers on another computer.
+- One Uvicorn worker on Python 3.12, limited to one CPU core (Intel Xeon, 2.1 GHz). Locust and Redis ran on a second core of the same machine.
+- Each setup ran 3 times. The tables show the median. The one exception is "timeouts only", which ran once.
+- Expect different numbers on another computer. Even on this one, results changed by 10 to 20% between runs.
 - Redis was on the same machine. Over a network each lookup takes longer, so a single cached answer can be slower than running the model.
 
 ## Run it yourself
 
-You need Redis running, a filled in `.env`, and `pip install -r requirements-dev.txt`.
+Start the system with Docker, then send heavy traffic. Compare the two results:
 
-1. Start the API, with or without the cache:
+```bash
+docker compose up -d --build --wait
+docker compose run --rm -e WAIT_SECONDS=0 -e REPEAT_SHARE=1 loadtest   # every car is repeated
+docker compose run --rm -e WAIT_SECONDS=0 -e REPEAT_SHARE=0 loadtest   # every car is new
+```
 
-   ```bash
-   uvicorn app.main:app               # with cache
-   REDIS_URL= uvicorn app.main:app    # without cache
-   ```
+To see what happens when Redis freezes, open the [dashboard](http://localhost:3000/d/car-price-api) and run:
 
-2. In a second terminal, start the test:
+```bash
+docker compose run --rm -d loadtest
+sleep 75 && docker compose pause redis && sleep 30 && docker compose unpause redis
+```
 
-   ```bash
-   REPEAT_SHARE=1 locust -f loadtest/locustfile.py --host http://localhost:8000 \
-     --headless -u 50 -r 50 -t 30s --reset-stats
-   ```
-
-`REPEAT_SHARE` is the share of repeated cars: `1` is all, `0.5` is half, `0` is none. Add `WAIT_SECONDS=1` and use `-u 20` for normal traffic. Leave out `--headless` to see live charts at http://localhost:8089.
-
-Run this against your own computer, not the live link. A free Render instance would mostly show the limits of the free plan.
+Run this on your own computer, not against the live link. A free Render instance would mostly show the limits of the free plan.

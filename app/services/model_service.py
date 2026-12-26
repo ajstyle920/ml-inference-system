@@ -8,6 +8,7 @@ import pandas as pd
 
 from app.cache.redis_cache import get_cached_prediction, set_cached_prediction
 from app.core.config import settings
+from app.core.metrics import MODEL_SECONDS, PREDICTED_PRICE
 
 model = joblib.load(settings.MODEL_PATH)
 
@@ -23,14 +24,14 @@ def build_cache_key(input_data: dict) -> str:
 
 def predict_car_price(input_data: dict) -> float:
     cache_key = build_cache_key(input_data)
+    price = get_cached_prediction(cache_key)
 
-    cached = get_cached_prediction(cache_key)
-    if cached is not None:
-        return cached
+    if price is None:
+        # Not cached (or Redis has a problem), so ask the model. It expects a dataframe.
+        features = pd.DataFrame([input_data])
+        with MODEL_SECONDS.time():
+            price = float(model.predict(features)[0])
+        set_cached_prediction(cache_key, price)
 
-    # Not cached (or Redis is down), so ask the model. It expects a dataframe.
-    features = pd.DataFrame([input_data])
-    prediction = float(model.predict(features)[0])
-
-    set_cached_prediction(cache_key, prediction)
-    return prediction
+    PREDICTED_PRICE.observe(price)
+    return price

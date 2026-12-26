@@ -40,9 +40,12 @@ class FakeRedis:
 
 
 class BrokenRedis:
-    """A Redis that is down: every call fails."""
+    """A Redis that is down: every call fails. It counts how often it was called."""
+
+    calls = 0
 
     def _fail(self, *args, **kwargs):
+        self.calls += 1
         raise redis.ConnectionError("Redis is down")
 
     get = set = ping = _fail
@@ -51,6 +54,14 @@ class BrokenRedis:
 @pytest.fixture
 def client():
     return TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def fresh_breaker(monkeypatch):
+    """Each test starts with a circuit breaker that has not seen any failure."""
+    breaker = redis_cache.CircuitBreaker()
+    monkeypatch.setattr(redis_cache, "breaker", breaker)
+    return breaker
 
 
 @pytest.fixture
@@ -62,7 +73,9 @@ def fake_redis(monkeypatch):
 
 @pytest.fixture
 def broken_redis(monkeypatch):
-    monkeypatch.setattr(redis_cache, "redis_client", BrokenRedis())
+    broken = BrokenRedis()
+    monkeypatch.setattr(redis_cache, "redis_client", broken)
+    return broken
 
 
 @pytest.fixture

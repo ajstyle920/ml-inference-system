@@ -1,8 +1,7 @@
 """Load test for /predict: many users asking for car prices at the same time.
 
-Start the API first, then run from the project folder:
-
-    locust -f loadtest/locustfile.py --host http://localhost:8000
+With Docker:     docker compose run --rm loadtest
+Without Docker:  locust -f loadtest/locustfile.py --host http://localhost:8000
 
 Two settings change the test (environment variables):
 
@@ -16,10 +15,14 @@ import os
 import random
 from pathlib import Path
 
-from dotenv import load_dotenv
 from locust import FastHttpUser, between, task
 
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:
+    pass  # in Docker, docker-compose.yml passes the settings instead
 
 REPEAT_SHARE = float(os.getenv("REPEAT_SHARE", "0.8"))
 WAIT_SECONDS = float(os.getenv("WAIT_SECONDS", "0"))
