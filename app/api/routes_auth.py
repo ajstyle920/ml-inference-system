@@ -13,7 +13,7 @@ class AuthInput(BaseModel):
     # Only fills in the form on the docs page. The real values come from settings.
     model_config = ConfigDict(
         json_schema_extra={
-            "example": {"username": "demo", "password": "demo-password"}
+            "example": {"username": "admin", "password": "password"}
         }
     )
 

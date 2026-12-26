@@ -6,7 +6,7 @@ An API that predicts the price of a used car in India. The model itself is simpl
 
 **[Live demo](https://ml-inference-system.onrender.com/docs)** (free hosting, so the first visit can take up to a minute to wake up)
 
-To try it, log in with username `demo`, password `demo-password` and API key `demo-key`. This login is public on purpose. The page explains the two steps, and the values are already filled in.
+To try it, log in with username `admin`, password `password` and API key `demo-key`. This login is public on purpose. The page explains the two steps, and the values are already filled in.
 
 ![Grafana dashboard during a load test](docs/dashboard.png)
 
@@ -73,7 +73,7 @@ docker compose --profile "*" down      # stop everything
 ```bash
 # 1. Log in and copy the access_token from the answer
 curl http://localhost:8000/login -H "Content-Type: application/json" \
-  -d '{"username": "demo", "password": "demo-password"}'
+  -d '{"username": "admin", "password": "password"}'
 
 # 2. Ask for a price
 curl http://localhost:8000/predict \

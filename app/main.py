@@ -22,7 +22,7 @@ Predicts the price of a used car in India.
 1. Open **POST /login**, click **Try it out**, then **Execute**. Copy the `access_token` from the answer, without the quotes.
 2. Open **POST /predict**, click **Try it out**, paste it into **token**, then click **Execute**.
 
-Username `demo`, password `demo-password`, API key `demo-key`
+Username `admin`, password `password`, API key `demo-key`
 """
 
 app = FastAPI(title="Car Price Prediction API", description=DOCS_TEXT)
