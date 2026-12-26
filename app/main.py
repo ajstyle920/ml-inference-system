@@ -12,7 +12,20 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
 
-app = FastAPI(title="Car Price Prediction API")
+#shown at the top of the docs page, so visitors of the live demo know how to try it
+DOCS_TEXT = """
+Predicts the price of a used car in India.
+[Source code and results](https://github.com/ajstyle920/ml-inference-system)
+
+**Try it in two steps.** The demo login is public on purpose and is already filled in.
+
+1. Open **POST /login**, click **Try it out**, then **Execute**. Copy the `access_token` from the answer, without the quotes.
+2. Open **POST /predict**, click **Try it out**, paste it into **token**, then click **Execute**.
+
+Username `admin`, password `password`, API key `demo-key`
+"""
+
+app = FastAPI(title="Car Price Prediction API", description=DOCS_TEXT)
 
 
 #link middleware to the app
