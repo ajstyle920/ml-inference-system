@@ -6,6 +6,17 @@ services:
     branch: main
     autoDeploy: true
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
     envVars:
       - key: MODEL_PATH
         value: app/models/model.joblib
+      - key: API_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: REDIS_URL
+        sync: false
