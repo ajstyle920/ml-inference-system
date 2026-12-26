@@ -1,0 +1,8 @@
+# For your own computer only: runs the tests, the training and the MLflow page.
+# The API uses the smaller image in "Dockerfile".
+FROM python:3.12-slim
+
+COPY requirements.txt requirements-dev.txt requirements-train.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt -r requirements-train.txt
+
+WORKDIR /project
