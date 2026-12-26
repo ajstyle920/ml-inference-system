@@ -2,10 +2,11 @@
 .venv
 __pycache__
 *.pyc
-app/models/model.joblib
 .env
 .DS_Store
 notebooks
 tests
 requirements-dev.txt
 pytest.ini
+mlruns
+mlflow.db

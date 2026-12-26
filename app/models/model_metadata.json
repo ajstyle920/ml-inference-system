@@ -1,0 +1,12 @@
+{
+  "model_version": "9272f77a74d2",
+  "model_name": "gradient_boosting_log_price",
+  "mlflow_run_id": "cef00435363141ad9eb8f5ba58bd4cda",
+  "scikit_learn_version": "1.3.2",
+  "metrics": {
+    "cv_mae": 74577.0148,
+    "test_mae": 71610.6563,
+    "test_mape": 0.159,
+    "test_r2": 0.9291
+  }
+}

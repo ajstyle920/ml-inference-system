@@ -1,11 +1,10 @@
 import os
 
-DATA_DIR = 'data'
-DATA_FILE_NAME = 'car-details.csv'
-DATA_FILE_PATH = os.path.join(DATA_DIR, DATA_FILE_NAME)
+DATA_FILE_PATH = os.path.join('data', 'car-details.csv')
 
-APP_DIR = 'app'
-MODEL_DIR_NAME = 'models'
-MODEL_NAME = 'model.joblib'
-MODEL_DIR = os.path.join(APP_DIR, MODEL_DIR_NAME)
-MODEL_PATH = os.path.join(MODEL_DIR, MODEL_NAME)
+MODEL_DIR = os.path.join('app', 'models')
+MODEL_PATH = os.path.join(MODEL_DIR, 'model.joblib')
+METADATA_PATH = os.path.join(MODEL_DIR, 'model_metadata.json')
+
+MLFLOW_TRACKING_URI = 'sqlite:///mlflow.db'
+MLFLOW_EXPERIMENT = 'car-price-prediction'
