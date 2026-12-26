@@ -1,7 +1,7 @@
 import secrets
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.core.config import settings
 from app.core.security import create_access_token
@@ -10,6 +10,13 @@ router = APIRouter()
 
 
 class AuthInput(BaseModel):
+    # Only fills in the form on the docs page. The real values come from settings.
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {"username": "demo", "password": "demo-password"}
+        }
+    )
+
     username: str
     password: str
 

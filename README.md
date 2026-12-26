@@ -6,6 +6,8 @@ An API that predicts the price of a used car in India. The model itself is simpl
 
 **[Live demo](https://ml-inference-system.onrender.com/docs)** (free hosting, so the first visit can take up to a minute to wake up)
 
+To try it, log in with username `demo`, password `demo-password` and API key `demo-key`. This login is public on purpose. The page explains the two steps, and the values are already filled in.
+
 ![Grafana dashboard during a load test](docs/dashboard.png)
 
 *A load test with 50 users. At 23:07, Redis was frozen on purpose for 30 seconds. The red line shows the cache becoming unavailable. The API kept answering about 100 requests per second with 0% failures.*
@@ -47,7 +49,7 @@ You only need Docker.
 ```bash
 git clone https://github.com/ajstyle920/ml-inference-system.git
 cd ml-inference-system
-cp .env.example .env    # then open .env and fill in your own values
+cp .env.example .env    # then open .env and fill in JWT_SECRET_KEY
 docker compose up -d --build --wait
 ```
 
@@ -71,11 +73,11 @@ docker compose --profile "*" down      # stop everything
 ```bash
 # 1. Log in and copy the access_token from the answer
 curl http://localhost:8000/login -H "Content-Type: application/json" \
-  -d '{"username": "YOUR_USERNAME", "password": "YOUR_PASSWORD"}'
+  -d '{"username": "demo", "password": "demo-password"}'
 
 # 2. Ask for a price
 curl http://localhost:8000/predict \
-  -H "Content-Type: application/json" -H "api-key: YOUR_API_KEY" -H "token: YOUR_TOKEN" \
+  -H "Content-Type: application/json" -H "api-key: demo-key" -H "token: YOUR_TOKEN" \
   -d '{"company": "Maruti", "year": 2014, "owner": "First", "fuel": "Diesel",
        "seller_type": "Individual", "transmission": "Manual", "km_driven": 145500,
        "mileage_mpg": 55, "engine_cc": 1248, "max_power_bhp": 74, "torque_nm": 190, "seats": 5}'
@@ -107,7 +109,7 @@ Measured on 20% of the cars, which the models never saw during training. The win
 ## Known limits
 
 - The training data ends in 2020, so the prices do not reflect today's market.
-- There is one demo user, set through environment variables. A real service would store users with hashed passwords in a database.
+- There is one demo user, and its login is public so that anyone can try the API. A real service would store users with hashed passwords in a database and give every client its own API key.
 - Scikit-learn's preprocessing takes most of the prediction time, not the model. Making it faster is the next step for speed.
 
 ## Project structure
