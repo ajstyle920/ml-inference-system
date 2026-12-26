@@ -1,5 +1,7 @@
 # ML Inference System: Used Car Price API
 
+[![Tests](https://github.com/ajstyle920/ml-inference-system/actions/workflows/tests.yml/badge.svg)](https://github.com/ajstyle920/ml-inference-system/actions/workflows/tests.yml)
+
 An API that predicts the price of a used car in India. The model itself is simple. The focus is on what a real service needs around a model: caching, security, testing, monitoring, and staying up when something breaks.
 
 **[Live demo](https://ml-inference-system.onrender.com/docs)** (free hosting, so the first visit can take up to a minute to wake up)
@@ -17,6 +19,7 @@ An API that predicts the price of a used car in India. The model itself is simpl
 | Reliability | Leaves Redis alone for 5 seconds after it fails (circuit breaker) | With Redis frozen, a typical request takes a few milliseconds instead of 2 seconds |
 | Security | JWT login, API key, strict input checks, secrets only in environment variables | Wrong, forged and expired logins are rejected |
 | Testing | 26 automated tests with pytest | Login, input checks, cache, Redis failures, dashboard |
+| CI/CD | GitHub Actions runs the tests and starts the Docker image on every push | Render deploys a new version only if everything passes |
 | Monitoring | Prometheus and Grafana | Traffic, response time, errors, cache use, model time, predicted prices |
 
 ## How it works
@@ -79,7 +82,7 @@ curl http://localhost:8000/predict \
 ```
 
 ```json
-{"predicted_price": 471673.91, "model_version": "9272f77a74d2"}
+{"predicted_price": 471673.91, "model_version": "dbfb10af5ea5"}
 ```
 
 ## Model results
@@ -106,7 +109,6 @@ Measured on 20% of the cars, which the models never saw during training. The win
 - The training data ends in 2020, so the prices do not reflect today's market.
 - There is one demo user, set through environment variables. A real service would store users with hashed passwords in a database.
 - Scikit-learn's preprocessing takes most of the prediction time, not the model. Making it faster is the next step for speed.
-- The tests are run by hand. Running them automatically on every push is the next step for reliability.
 
 ## Project structure
 
