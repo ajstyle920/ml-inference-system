@@ -6,7 +6,6 @@ __pycache__
 .DS_Store
 notebooks
 tests
-requirements-dev.txt
 pytest.ini
 mlruns
 mlflow.db

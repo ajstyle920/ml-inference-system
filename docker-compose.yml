@@ -1,11 +1,15 @@
 # Runs the whole system on your computer:
 #
-#   docker compose up -d --build --wait     start everything
-#   docker compose run --rm loadtest        send test traffic for 3 minutes
-#   docker compose down                     stop everything
+#   docker compose up -d --build --wait   start everything
+#   docker compose run --rm loadtest      send test traffic for 3 minutes
+#   docker compose run --rm tests         run the automated tests
+#   docker compose run --rm train         train the models and record them in MLflow
+#   docker compose up -d mlflow           show the recorded training runs
+#   docker compose --profile "*" down     stop everything
 #
 #   API docs    http://localhost:8000/docs
 #   Dashboard   http://localhost:3000/d/car-price-api
+#   MLflow      http://localhost:5001
 #
 # "127.0.0.1" means that only this computer can open the pages.
 
@@ -47,7 +51,8 @@ services:
     depends_on:
       - prometheus
 
-  # Not started by "up". It only runs when you ask for it.
+  # The services below are not started by "up". They only run when you ask for them.
+
   loadtest:
     image: locustio/locust:2.46.0
     profiles: ["loadtest"]
@@ -64,3 +69,30 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+  tests:
+    build: &dev-image
+      context: .
+      dockerfile: Dockerfile.dev
+    profiles: ["dev"]
+    volumes:
+      - .:/project
+    command: pytest -v --disable-warnings
+
+  train:
+    build: *dev-image
+    profiles: ["dev"]
+    environment:
+      - GIT_PYTHON_REFRESH=quiet # MLflow looks for git, which this image does not need
+    volumes:
+      - .:/project
+    command: python -m training.train_model
+
+  mlflow:
+    build: *dev-image
+    profiles: ["dev"]
+    volumes:
+      - .:/project
+    command: mlflow ui --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlflow.db
+    ports:
+      - "127.0.0.1:5001:5000"

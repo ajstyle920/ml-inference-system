@@ -225,3 +225,6 @@ __marimo__/
 # MLflow local tracking data
 mlflow.db
 mlruns/
+
+# macOS
+.DS_Store
