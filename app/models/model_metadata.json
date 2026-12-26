@@ -1,12 +1,12 @@
 {
-  "model_version": "9272f77a74d2",
+  "model_version": "dbfb10af5ea5",
   "model_name": "gradient_boosting_log_price",
-  "mlflow_run_id": "cef00435363141ad9eb8f5ba58bd4cda",
+  "mlflow_run_id": "89b2a694017b429cae12d523f125273d",
   "scikit_learn_version": "1.3.2",
   "metrics": {
-    "cv_mae": 74577.0148,
-    "test_mae": 71610.6563,
+    "cv_mae": 74821.5549,
+    "test_mae": 71552.3929,
     "test_mape": 0.159,
-    "test_r2": 0.9291
+    "test_r2": 0.9294
   }
 }
