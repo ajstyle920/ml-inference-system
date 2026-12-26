@@ -1,4 +1,5 @@
-# Tools for testing. Not installed in the Docker image.
+# Tools for testing and load testing. Not installed in the Docker image.
 -r requirements.txt
 pytest==8.3.4
 httpx==0.27.2
+locust==2.46.0
